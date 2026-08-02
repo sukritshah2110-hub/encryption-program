@@ -9,9 +9,9 @@ ADDR = (SERVER,PORT)
 server.bind(ADDR)
 server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 HEADER = 64
-Disconnect = "disconnect"
+Disconnect = "exit"
 
-print(socket.AF_INET)
+#print(socket.AF_INET)
 
 def manage_client(conn , addr):
     print(f"new connection::{addr} is connected.")
@@ -22,6 +22,7 @@ def manage_client(conn , addr):
             return
         msg_lenght = int(msg_lenght)
         msg = conn.recv(msg_lenght).decode("utf-8")
+        msg = conn.recv
         print(f"{addr}:{msg}")
         if msg == Disconnect:
              Connected = False
