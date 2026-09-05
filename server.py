@@ -1,43 +1,56 @@
-#! /usr/bin/env python3
 import socket
 import threading
+from decrypt import Decrypt
+
 PORT = 5050
-#SERVER = '192.168.29.8'
 SERVER = socket.gethostbyname(socket.gethostname())
-server = socket.socket(socket.AF_INET , socket.SOCK_STREAM)
-ADDR = (SERVER,PORT)
-server.bind(ADDR)
-server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+ADDR = (SERVER, PORT)
+
 HEADER = 64
-Disconnect = "exit"
 
-#print(socket.AF_INET)
+Server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+Server.bind(ADDR)
 
-def manage_client(conn , addr):
-    print(f"new connection::{addr} is connected.")
-    Connected = True
-    while Connected:
-        msg_lenght = conn.recv(HEADER).decode("utf-8")
-        if not msg_lenght:
-            return
-        msg_lenght = int(msg_lenght)
-        msg = conn.recv(msg_lenght).decode("utf-8")
-        msg = conn.recv
-        print(f"{addr}:{msg}")
-        if msg == Disconnect:
-             Connected = False
-        
+
+def handle_client(conn, addr):
+    print(f"[NEW CONNECTION] : {addr} connected")
+
+    connected = True
+
+    while connected:
+        msg_recv = conn.recv(HEADER).decode('utf-8')
+        if not msg_recv:
+         break
+
+        msg_length = int(msg_recv)
+
+        msg = conn.recv(msg_length)
+        decrypt_msg = Decrypt(msg)
+        print(f"{addr} : {decrypt_msg}")
+
+        if decrypt_msg == "disconnect":
+            print("[CONNECTION CLOSED] : {addr}")
+            connected = False
+
+    conn.close()
 
 
 def start():
-    server.listen()
-    while True:
-        conn,addr = server.accept()
-        
-        thread = threading.Thread(target= manage_client , args = (conn , addr))
-        thread.start()
-        print(f"[active connection]:{threading.active_count() - 1}")
-        
-print("server is starting")
+    Server.listen()
+    print(f"[LISTENING] Server is listening on {SERVER}")
 
+    while True:
+        conn, addr = Server.accept()
+
+        thread = threading.Thread(
+            target=handle_client,
+            args=(conn, addr)
+        )
+
+        thread.start()
+
+        print(f"[ACTIVE CONNECTIONS] : {threading.active_count() - 1}")
+
+
+print("[STARTING] Server is starting...")
 start()
